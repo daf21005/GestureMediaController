@@ -236,7 +236,20 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				HEADER_SEARCH_PATHS = "";
+				LIBRARY_SEARCH_PATHS = /opt/homebrew/opt/opencv/lib;
+				OTHER_LDFLAGS = (
+					"-lopencv_geometry",
+					"-lopencv_video",
+					"-lopencv_videoio",
+					"-lopencv_highgui",
+					"-lopencv_imgcodecs",
+					"-lopencv_imgproc",
+					"-lopencv_core",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SYSTEM_HEADER_SEARCH_PATHS = /opt/homebrew/opt/opencv/include/opencv5;
+				USER_HEADER_SEARCH_PATHS = "";
 			};
 			name = Debug;
 		};
@@ -244,7 +257,20 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				HEADER_SEARCH_PATHS = "";
+				LIBRARY_SEARCH_PATHS = /opt/homebrew/opt/opencv/lib;
+				OTHER_LDFLAGS = (
+					"-lopencv_geometry",
+					"-lopencv_video",
+					"-lopencv_videoio",
+					"-lopencv_highgui",
+					"-lopencv_imgcodecs",
+					"-lopencv_imgproc",
+					"-lopencv_core",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SYSTEM_HEADER_SEARCH_PATHS = /opt/homebrew/opt/opencv/include/opencv5;
+				USER_HEADER_SEARCH_PATHS = "";
 			};
 			name = Release;
 		};
