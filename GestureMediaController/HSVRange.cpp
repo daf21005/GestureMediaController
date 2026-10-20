@@ -1,0 +1,41 @@
+//
+//  HSVRange.cpp
+//  GestureMediaController
+//
+//  Created by David Flores on 10/16/26.
+//
+
+#include "HSVRange.hpp"
+#include <opencv2/highgui.hpp>
+
+using namespace cv;
+
+// creates a window with sliders to control the hue, saturation, and value
+void createHSVTrackbars(const HSVRange &r){
+    namedWindow("Trackbars", WINDOW_NORMAL);
+    
+    // hue range: 0-179, saturation & value: 0-255
+    createTrackbar("Hue Min", "Trackbars", nullptr, 179);
+    setTrackbarPos("Hue Min", "Trackbars", r.hueMin);
+    createTrackbar("Hue Max", "Trackbars", nullptr, 179);
+    setTrackbarPos("Hue Max", "Trackbars", r.hueMax);
+    createTrackbar("Sat Min", "Trackbars", nullptr, 255);
+    setTrackbarPos("Sat Min", "Trackbars", r.satMin);
+    createTrackbar("Sat Max", "Trackbars", nullptr, 255);
+    setTrackbarPos("Sat Max", "Trackbars", r.satMax);
+    createTrackbar("Val Min", "Trackbars", nullptr, 255);
+    setTrackbarPos("Val Min", "Trackbars", r.valMin);
+    createTrackbar("Val Max", "Trackbars", nullptr, 255);
+    setTrackbarPos("Val Max", "Trackbars", r.valMax);
+    
+    resizeWindow("Trackbars", 800, 50);
+}
+
+void readHSVTrackbrs(HSVRange &r){
+    r.hueMin = getTrackbarPos("Hue Min", "Trackbars");
+    r.hueMax = getTrackbarPos("Hue Max", "Trackbars");
+    r.valMin = getTrackbarPos("Val Min", "Trackbars");
+    r.valMax = getTrackbarPos("Val Max", "Trackbars");
+    r.satMax = getTrackbarPos("Sat Max", "Trackbars");
+    r.satMax = getTrackbarPos("Sat Max", "Trackbars");
+}

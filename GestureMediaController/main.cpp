@@ -11,6 +11,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/videoio.hpp>
 #include <opencv2/geometry.hpp>
+#include "HSVRange.hpp"
 
 #include <sstream>
 #include <iomanip>
@@ -18,25 +19,32 @@
 using namespace cv;
 using namespace std;
 
+
 int main() {
-    // access the webcam, change value if multiple cameras are being used
-    VideoCapture cap(0);
+    VideoCapture cap(0);    // change the 0 if using a different camera
+    // unable to access the webcam
     if (!cap.isOpened()) {
         cerr << "Could not open camera" << endl;
         return 1;
     }
-    Mat img, frame;
+    
+    Mat img, imgHSV, mask;
     int64 start, end;
     int targetW = 640;
     double fps;
     
+    // will be used for detecting skin
+    HSVRange hsvSkin;
+    createHSVTrackbars(hsvSkin);
     
     while (true) {
         cap.read(img);
+        // edge case - any problem arise
         if (img.empty()) {
             cerr << "Empty frame" << endl;
             break;
         }
+        
         // pt.1 of obtaining the webcam fps
         start = getTickCount(); // starts the timer
         
@@ -46,16 +54,23 @@ int main() {
         // set a window size
         resize(img, img, Size(targetW, targetH));
         
-        // pt.2
+        // HSV section - allowing us to easily detect color
+        readHSVTrackbrs(hsvSkin);
+        
+        cvtColor(img, imgHSV, COLOR_BGR2HSV);
+        inRange(imgHSV, hsvSkin.lower(), hsvSkin.upper(), mask);
+        
+        // pt.2 showcases the fps on the webcam, value might be a bit too high
         end = getTickCount();
         fps = getTickFrequency() / (end - start);
-        ostringstream fpsText;
-        fpsText << "FPS: " << fixed << setprecision(2) << fps;
-        putText(img, fpsText.str(), Point(10, 30), FONT_HERSHEY_SIMPLEX, 1, Scalar(0, 0, 0), 2);  // fps max at 30
+        //ostringstream fpsText;
+        //fpsText << "FPS: " << fixed << setprecision(2) << fps;
+        //putText(img, fpsText.str(), Point(10, 30), FONT_HERSHEY_SIMPLEX, 1, Scalar(0, 0, 0), 2);
     
         imshow("Webcam", img);
+        // imshow("Webcam HSV", imgHSV);
+        imshow("Webcam Mask", mask);
         if (waitKey(1) == 'q') break;   // press q to quit
     }
     return 0;
 }
-
