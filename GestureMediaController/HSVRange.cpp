@@ -31,11 +31,11 @@ void createHSVTrackbars(const HSVRange &r){
     resizeWindow("Trackbars", 800, 50);
 }
 
-void readHSVTrackbrs(HSVRange &r){
+void readHSVTrackbars(HSVRange &r){
     r.hueMin = getTrackbarPos("Hue Min", "Trackbars");
     r.hueMax = getTrackbarPos("Hue Max", "Trackbars");
     r.valMin = getTrackbarPos("Val Min", "Trackbars");
     r.valMax = getTrackbarPos("Val Max", "Trackbars");
-    r.satMax = getTrackbarPos("Sat Max", "Trackbars");
+    r.satMin = getTrackbarPos("Sat Min", "Trackbars");
     r.satMax = getTrackbarPos("Sat Max", "Trackbars");
 }

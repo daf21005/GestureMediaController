@@ -11,7 +11,9 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/videoio.hpp>
 #include <opencv2/geometry.hpp>
+
 #include "HSVRange.hpp"
+#include "HandDetector.hpp"
 
 #include <sstream>
 #include <iomanip>
@@ -55,10 +57,10 @@ int main() {
         resize(img, img, Size(targetW, targetH));
         
         // HSV section - allowing us to easily detect color
-        readHSVTrackbrs(hsvSkin);
-        
+        readHSVTrackbars(hsvSkin);
         cvtColor(img, imgHSV, COLOR_BGR2HSV);
         inRange(imgHSV, hsvSkin.lower(), hsvSkin.upper(), mask);
+        Mat cleaned = cleanMask(mask);
         
         // pt.2 showcases the fps on the webcam, value might be a bit too high
         end = getTickCount();
@@ -66,10 +68,15 @@ int main() {
         //ostringstream fpsText;
         //fpsText << "FPS: " << fixed << setprecision(2) << fps;
         //putText(img, fpsText.str(), Point(10, 30), FONT_HERSHEY_SIMPLEX, 1, Scalar(0, 0, 0), 2);
+        
+        // the clean up part
+        
+        imshow("Mask (raw)", mask);
+        imshow("Mask (cleaned)", cleaned);
     
         imshow("Webcam", img);
         // imshow("Webcam HSV", imgHSV);
-        imshow("Webcam Mask", mask);
+        // imshow("Webcam Mask", mask);
         if (waitKey(1) == 'q') break;   // press q to quit
     }
     return 0;
