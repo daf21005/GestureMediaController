@@ -11,5 +11,6 @@
 #include <opencv2/core.hpp>
 
 cv::Mat cleanMask(const cv::Mat &mask);
+std::vector<cv::Point> findHandContour(const cv::Mat& mask, double minArea);
 
 #endif /* HandDetector_hpp */

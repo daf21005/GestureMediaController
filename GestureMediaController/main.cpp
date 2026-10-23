@@ -31,9 +31,9 @@ int main() {
     }
     
     Mat img, imgHSV, mask;
-    int64 start, end;
+    // int64 start, end;
     int targetW = 640;
-    double fps;
+    // double fps;
     
     // will be used for detecting skin
     HSVRange hsvSkin;
@@ -48,7 +48,7 @@ int main() {
         }
         
         // pt.1 of obtaining the webcam fps
-        start = getTickCount(); // starts the timer
+        // start = getTickCount(); // starts the timer
         
         // flips the webcame
         int targetH = img.rows * targetW / img.cols;
@@ -62,19 +62,37 @@ int main() {
         inRange(imgHSV, hsvSkin.lower(), hsvSkin.upper(), mask);
         Mat cleaned = cleanMask(mask);
         
+        // crop to only have the hand or our region of interest
+        // Rect roi(x (where to crop on x-axis), y(where to crop on the y-axis), width(size of the crop width),
+        // height(size of crop height));
+        // img.cols is the width and img.rows is the height
+        int roiX = img.cols * 3 / 5; // play around on how much of the screen you want to take
+        Rect roi(roiX, 0, img.cols - roiX, img.rows);
+        
+        // highlights the hand with green, the value 3000 can adjusted
+        vector<Point>hand = findHandContour(cleaned(roi), 3000);
+        if (!hand.empty()){
+            Mat imgROI = img(roi);
+            drawContours(imgROI, vector<vector<Point>>{hand}, 0, Scalar(0, 255, 0), 2);
+        }
+        
+        rectangle(img, roi, Scalar(255, 0, 0), 2);
+        
+        
         // pt.2 showcases the fps on the webcam, value might be a bit too high
-        end = getTickCount();
-        fps = getTickFrequency() / (end - start);
+        // end = getTickCount();
+        // fps = getTickFrequency() / (end - start);
         //ostringstream fpsText;
         //fpsText << "FPS: " << fixed << setprecision(2) << fps;
         //putText(img, fpsText.str(), Point(10, 30), FONT_HERSHEY_SIMPLEX, 1, Scalar(0, 0, 0), 2);
         
         // the clean up part
         
-        imshow("Mask (raw)", mask);
+        // imshow("Mask (raw)", mask);
         imshow("Mask (cleaned)", cleaned);
     
         imshow("Webcam", img);
+        
         // imshow("Webcam HSV", imgHSV);
         // imshow("Webcam Mask", mask);
         if (waitKey(1) == 'q') break;   // press q to quit
