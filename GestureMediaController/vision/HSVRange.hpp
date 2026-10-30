@@ -23,4 +23,6 @@ struct HSVRange{
 void createHSVTrackbars(const HSVRange &r);
 void readHSVTrackbars(HSVRange &r);
 
+void setHSVTrackbars(const HSVRange& r);
+
 #endif /* HSVRange_hpp */

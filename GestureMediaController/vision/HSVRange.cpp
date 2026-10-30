@@ -16,17 +16,13 @@ void createHSVTrackbars(const HSVRange &r){
     
     // hue range: 0-179, saturation & value: 0-255
     createTrackbar("Hue Min", "Trackbars", nullptr, 179);
-    setTrackbarPos("Hue Min", "Trackbars", r.hueMin);
     createTrackbar("Hue Max", "Trackbars", nullptr, 179);
-    setTrackbarPos("Hue Max", "Trackbars", r.hueMax);
     createTrackbar("Sat Min", "Trackbars", nullptr, 255);
-    setTrackbarPos("Sat Min", "Trackbars", r.satMin);
     createTrackbar("Sat Max", "Trackbars", nullptr, 255);
-    setTrackbarPos("Sat Max", "Trackbars", r.satMax);
     createTrackbar("Val Min", "Trackbars", nullptr, 255);
-    setTrackbarPos("Val Min", "Trackbars", r.valMin);
     createTrackbar("Val Max", "Trackbars", nullptr, 255);
-    setTrackbarPos("Val Max", "Trackbars", r.valMax);
+    
+    setHSVTrackbars(r);
     
     resizeWindow("Trackbars", 800, 50);
 }
@@ -38,4 +34,13 @@ void readHSVTrackbars(HSVRange &r){
     r.valMax = getTrackbarPos("Val Max", "Trackbars");
     r.satMin = getTrackbarPos("Sat Min", "Trackbars");
     r.satMax = getTrackbarPos("Sat Max", "Trackbars");
+}
+
+void setHSVTrackbars(const HSVRange &r){
+    setTrackbarPos("Hue Min", "Trackbars", r.hueMin);
+    setTrackbarPos("Hue Max", "Trackbars", r.hueMax);
+    setTrackbarPos("Sat Min", "Trackbars", r.satMin);
+    setTrackbarPos("Sat Max", "Trackbars", r.satMax);
+    setTrackbarPos("Val Min", "Trackbars", r.valMin);
+    setTrackbarPos("Val Max", "Trackbars", r.valMax);
 }
