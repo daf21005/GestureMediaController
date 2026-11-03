@@ -13,11 +13,11 @@
 #include <opencv2/videoio.hpp>
 #include <opencv2/geometry.hpp>
 
-#include "HSVRange.hpp"
-#include "HandDetector.hpp"
-#include "Calibration.hpp"
-#include "FrameTimer.hpp"
-#include "Overlay.hpp"
+#include "vision/HSVRange.hpp"
+#include "vision/HandDetector.hpp"
+#include "vision/Calibration.hpp"
+#include "ui/FrameTimer.hpp"
+#include "ui/Overlay.hpp"
 
 
 #include <sstream>
@@ -40,15 +40,10 @@ int main() {
     int targetW = 640;
     int boxSize = 60;
     
-    // for calibration:
-    bool calibrating = false;
-    // will store x amount of frames for calibration
-    vector<Mat> samples;
-    const int calibFrames = 45;
-    
     // detecting skin
     HSVRange hsvSkin;
     createHSVTrackbars(hsvSkin);
+    CalibrationSession calib;
     
     // fps and performance
     FrameTimer timer;
@@ -72,7 +67,7 @@ int main() {
         flip(img, img, 1);
         // set a window size
         resize(img, img, Size(targetW, targetH));
-        timer.processEnd();
+        
         
         // HSV section - allowing us to easily detect color
         readHSVTrackbars(hsvSkin);
@@ -80,53 +75,22 @@ int main() {
         inRange(imgHSV, hsvSkin.lower(), hsvSkin.upper(), mask);
         Mat cleaned = cleanMask(mask);
         
-        // CALIBRATRION Sections:
         
-        // crop to only have the hand or our region of interest
-        int roiX = img.cols * 3 / 5; // play around on how much of the screen you want to take
+        // crop screen to  a region of interest (modifiable)
+        // this is where we would scan the user's hand
+        int roiX = img.cols * 3 / 5;
         Rect roi(roiX, 0, img.cols - roiX, img.rows);
-        
-        // small box within the ROI which will check the pixels, this will be part of the calibration
-        // plan to move the box within the middle of the screen of screen instead of within the ROI
         Rect sampleBox(roi.x + roi.width / 2 - boxSize / 2,
                        roi.y + roi.height / 2 - boxSize / 2,
                        boxSize, boxSize);
         rectangle(img, sampleBox, Scalar(0, 255, 255), 2);
 
-        
-        if (calibrating) {
-            samples.push_back(imgHSV(sampleBox).clone());
-            
-            string displayMsg = "Hold palm in the box... " + to_string(samples.size()) + "/" + to_string(calibFrames);
-            
-            int font = FONT_HERSHEY_SIMPLEX;
-            double scale = 0.7;
-            int thickness = 2, baseline = 0;
-
-            Size textSize = getTextSize(displayMsg, font, scale, thickness, &baseline);
-            // centered horizontally & 20 px above the bottom edege
-            Point textPos((img.cols - textSize.width) / 2, img.rows - 20);
-
-            // dark background bar so the text is readable on any background
-            drawCenteredLabel(img, displayMsg, img.rows - 20);
-            
-            
-            if ((int)samples.size() >= calibFrames){
-                Mat allSamples;
-                // stacks all images into one tall image - ADD to notes
-                vconcat(samples, allSamples);
-
-                // display HSV values
-                HSVRange calibrated = calibrateFromSamples(allSamples);
-                cout << "Calibrated H " << calibrated.hueMin << "-" << calibrated.hueMax
-                     << "  S " << calibrated.satMin << "-" << calibrated.satMax
-                     << "  V " << calibrated.valMin << "-" << calibrated.valMax << endl;
-                
-                hsvSkin = calibrated;
+        if (calib.active()) {
+            drawCenteredLabel(img, calib.progressText(), img.rows - 20);
+            if (auto results = calib.addSample(imgHSV(sampleBox))) {
+                hsvSkin = *results;
                 setHSVTrackbars(hsvSkin);
-                
-                calibrating = false;
-                samples.clear();
+                cout << "Calibrated H " << hsvSkin.hueMin << "-" << hsvSkin.hueMax << endl;
             }
         }
         
@@ -137,14 +101,14 @@ int main() {
             drawContours(imgROI, vector<vector<Point>>{hand}, 0, Scalar(0, 255, 0), 2);
         }
         
+        timer.processEnd();
+        
         rectangle(img, roi, Scalar(255, 0, 0), 2);
         
         // display FPs & performance
         ostringstream status;
         status << fixed << setprecision(1) << timer.fps() << " FPS | " << timer.processMs() << " ms";
         drawLabel(img, status.str(), Point(10, 25));
-        
-        
         
         // imshow("Mask (raw)", mask);
         imshow("Mask (cleaned)", cleaned);
@@ -155,10 +119,7 @@ int main() {
         int key = waitKey(1);
         // press q to quit program
         if (key == 'q') break;
-        if (key == 'c' && !calibrating) {
-            calibrating = true;
-            samples.clear();
-        }
+        if (key == 'c') calib.start();
     }
     return 0;
 }

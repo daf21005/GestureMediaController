@@ -50,3 +50,28 @@ HSVRange calibrateFromSamples(const cv::Mat &hsvSamples, double k){
     
     return r;
 }
+
+void CalibrationSession::start() {
+    if (calibrating) return;
+    calibrating = true;
+    samples.clear();
+}
+
+std::string CalibrationSession::progressText() const {
+    return "Calibrating... " + std::to_string(samples.size()) + "/" + std::to_string(calibFrames);
+}
+
+std::optional<HSVRange> CalibrationSession::addSample(const Mat &hsvPatch) {
+    if (!calibrating) return std::nullopt;  // nullopt holds nothing (think about it as -1 or None)
+    
+    samples.push_back(hsvPatch.clone());
+    if ( (int)samples.size() < calibFrames ) return std::nullopt;   // not done yet
+    
+    Mat allSamples;
+    vconcat(samples, allSamples);
+    HSVRange result = calibrateFromSamples(allSamples);
+    
+    calibrating = false;
+    samples.clear();
+    return result;
+}
