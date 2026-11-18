@@ -96,7 +96,10 @@ int main() {
             if (auto results = calib.addSample(imgHSV(sampleBox))) {
                 hsvSkin = *results;
                 setHSVTrackbars(hsvSkin);
-                cout << "Calibrated H " << hsvSkin.hueMin << "-" << hsvSkin.hueMax << endl;
+                cout << "Calibrated H " << hsvSkin.hueMin << "-" << hsvSkin.hueMax
+                    << " S " << hsvSkin.satMin << "-" << hsvSkin.satMax
+                    << " V " << hsvSkin.valMin << "-" << hsvSkin.valMax
+                    << endl;
             }
         }
         
