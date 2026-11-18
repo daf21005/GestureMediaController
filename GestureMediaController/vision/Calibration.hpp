@@ -14,8 +14,8 @@
 #include <string>
 #include "HSVRange.hpp"
 
-
-HSVRange calibrateFromSamples(const cv::Mat &hsvSamples, double k = 2.0);
+// k (the tolerance: how different a pixel can be) can be modified here
+HSVRange calibrateFromSamples(const cv::Mat &hsvSamples, double k = 2.2);
 
 class CalibrationSession {
 public:

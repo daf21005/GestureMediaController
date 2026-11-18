@@ -11,17 +11,21 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/videoio.hpp>
-#include <opencv2/geometry.hpp>
 
 #include "vision/HSVRange.hpp"
 #include "vision/HandDetector.hpp"
 #include "vision/Calibration.hpp"
 #include "ui/FrameTimer.hpp"
 #include "ui/Overlay.hpp"
+#include "gestures/Gesture.hpp"
+#include "gestures/HandAnalyzer.hpp"
 
 
 #include <sstream>
 #include <iomanip>
+
+// move later
+#include <cmath>
 
 using namespace cv;
 using namespace std;
@@ -36,7 +40,8 @@ int main() {
         return 1;
     }
     
-    Mat img, imgHSV, mask;
+    // blurred copy of the frame, used for HSV conversion
+    Mat img, imgHSV, mask, imgBlur;
     int targetW = 640;
     int boxSize = 60;
     
@@ -71,7 +76,8 @@ int main() {
         
         // HSV section - allowing us to easily detect color
         readHSVTrackbars(hsvSkin);
-        cvtColor(img, imgHSV, COLOR_BGR2HSV);
+        GaussianBlur(img, imgBlur, Size(5, 5), 0);
+        cvtColor(imgBlur, imgHSV, COLOR_BGR2HSV);
         inRange(imgHSV, hsvSkin.lower(), hsvSkin.upper(), mask);
         Mat cleaned = cleanMask(mask);
         
@@ -96,9 +102,17 @@ int main() {
         
         // highlights the hand with green, the value 3000 can adjusted
         vector<Point>hand = findHandContour(cleaned(roi), 3000);
-        if (!hand.empty()){
+        
+        // where we would analyze the hand (num of fingers etc.)
+        if (!hand.empty()) {
             Mat imgROI = img(roi);
+            HandFeatures features = analyzeHand(hand, imgROI.size());
+            Gesture gesture = classifyStatic(features);
+            
+            drawLabel(img, gestureName(gesture), Point(10, 55));
+            
             drawContours(imgROI, vector<vector<Point>>{hand}, 0, Scalar(0, 255, 0), 2);
+            drawHandFeatures(imgROI, features);
         }
         
         timer.processEnd();
@@ -110,7 +124,8 @@ int main() {
         status << fixed << setprecision(1) << timer.fps() << " FPS | " << timer.processMs() << " ms";
         drawLabel(img, status.str(), Point(10, 25));
         
-        // imshow("Mask (raw)", mask);
+        // COMMENT
+        imshow("Mask (raw)", mask);
         imshow("Mask (cleaned)", cleaned);
         imshow("Webcam", img);
         
@@ -120,6 +135,7 @@ int main() {
         // press q to quit program
         if (key == 'q') break;
         if (key == 'c') calib.start();
+
     }
     return 0;
 }

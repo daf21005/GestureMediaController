@@ -40,9 +40,12 @@ HSVRange calibrateFromSamples(const cv::Mat &hsvSamples, double k){
         return (int)std::clamp(v, lo, hi);
     };
 
+    double hSpread = std::max(hStd[0], 3.0);
     HSVRange r;
-    r.hueMin = toRange(hMean[0] - k * hStd[0], 0, 179);
-    r.hueMax = toRange(hMean[0] + k * hStd[0], 0, 179);
+//    r.hueMin = toRange(hMean[0] - k * hStd[0], 0, 179);
+//    r.hueMax = toRange(hMean[0] + k * hStd[0], 0, 179);
+    r.hueMin = toRange(hMean[0] - k * hSpread, 0, 179);
+    r.hueMax = toRange(hMean[0] + k * hSpread, 0, 179);
     r.satMin = toRange(sMean[0] - k * sStd[0], 0, 255);
     r.satMax = toRange(sMean[0] + k * sStd[0], 0, 255);
     r.valMin = toRange(vMean[0] - k * vStd[0], 0, 255);
