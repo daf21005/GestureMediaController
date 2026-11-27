@@ -6,6 +6,11 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		02F25B8D30B67CC300C3D28E /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02F25B8C30B67CC300C3D28E /* AppKit.framework */; };
+		02F25B8F30B67CD000C3D28E /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02F25B8E30B67CD000C3D28E /* CoreGraphics.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		02F45F33307E99C90075A543 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -18,6 +23,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		02F25B8C30B67CC300C3D28E /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		02F25B8E30B67CD000C3D28E /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		02F45F35307E99C90075A543 /* GestureMediaController */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = GestureMediaController; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -33,15 +40,27 @@
 		02F45F32307E99C90075A543 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				02F25B8F30B67CD000C3D28E /* CoreGraphics.framework in Frameworks */,
+				02F25B8D30B67CC300C3D28E /* AppKit.framework in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		02F25B8B30B67CC300C3D28E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				02F25B8E30B67CD000C3D28E /* CoreGraphics.framework */,
+				02F25B8C30B67CC300C3D28E /* AppKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		02F45F2C307E99C90075A543 = {
 			isa = PBXGroup;
 			children = (
 				02F45F37307E99C90075A543 /* GestureMediaController */,
+				02F25B8B30B67CC300C3D28E /* Frameworks */,
 				02F45F36307E99C90075A543 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -236,6 +255,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R6AXGJ3GFH;
 				HEADER_SEARCH_PATHS = "";
 				LIBRARY_SEARCH_PATHS = /opt/homebrew/opt/opencv/lib;
 				OTHER_LDFLAGS = (
@@ -257,6 +277,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R6AXGJ3GFH;
 				HEADER_SEARCH_PATHS = "";
 				LIBRARY_SEARCH_PATHS = /opt/homebrew/opt/opencv/lib;
 				OTHER_LDFLAGS = (

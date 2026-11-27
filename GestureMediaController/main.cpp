@@ -15,20 +15,38 @@
 #include "vision/HSVRange.hpp"
 #include "vision/HandDetector.hpp"
 #include "vision/Calibration.hpp"
+
 #include "ui/FrameTimer.hpp"
 #include "ui/Overlay.hpp"
+
 #include "gestures/Gesture.hpp"
 #include "gestures/HandAnalyzer.hpp"
+#include "gestures/GestureStabilizer.hpp"
 
+#include "platform/MediaController.hpp"
 
 #include <sstream>
 #include <iomanip>
-
-// move later
 #include <cmath>
+#include <optional>
 
 using namespace cv;
 using namespace std;
+
+// which media ket each gesture sends
+optional<MediaKey> mediaKeyFor(Gesture g) {
+    switch (g) {
+        case Gesture::OpenPalm:
+            return MediaKey::PlayPause;
+        case Gesture::TwoFingers:
+            return MediaKey::NextTrack;
+        case Gesture::ThreeOrFour:
+            return MediaKey::PreviousTrack;
+        default:
+            // gesture doesn't send anything: fist, none, one finger
+            return nullopt;
+    }
+}
 
 
 int main() {
@@ -52,6 +70,13 @@ int main() {
     
     // fps and performance
     FrameTimer timer;
+    
+    // determine which gesture will fire - you can also set (holdFrames, cooldownSeconds) here
+    GestureStabilizer stabilizer;
+    
+    // allow us to see that a command was sent
+    string confirmText;
+    int confirmFrames = 0;
     
     while (true) {
         // fps 1
@@ -106,17 +131,36 @@ int main() {
         // highlights the hand with green, the value 3000 can adjusted
         vector<Point>hand = findHandContour(cleaned(roi), 3000);
         
+        // default when no hand is visible
+        Gesture gesture = Gesture::None;
+        
+        // the hand is present within the ROI
         // where we would analyze the hand (num of fingers etc.)
         if (!hand.empty()) {
             Mat imgROI = img(roi);
             HandFeatures features = analyzeHand(hand, imgROI.size());
-            Gesture gesture = classifyStatic(features);
+            gesture = classifyStatic(features);
             
             drawLabel(img, gestureName(gesture), Point(10, 55));
             
             drawContours(imgROI, vector<vector<Point>>{hand}, 0, Scalar(0, 255, 0), 2);
             drawHandFeatures(imgROI, features);
         }
+        
+        // gesture fire check
+        if (auto fired = stabilizer.update(gesture)) {
+            if (auto MediaKey = mediaKeyFor(*fired)) {
+                // only runs on the frame a command
+                sendMediaKey(*MediaKey);
+                cout << "FIRED: " << gestureName(*fired) << endl;
+                
+                // update values for confirmation
+                confirmText = "Sent: " + gestureName(*fired);
+                confirmFrames = 30;
+            }
+            
+        }
+        
         
         timer.processEnd();
         
@@ -126,6 +170,12 @@ int main() {
         ostringstream status;
         status << fixed << setprecision(1) << timer.fps() << " FPS | " << timer.processMs() << " ms";
         drawLabel(img, status.str(), Point(10, 25));
+        
+        // showcase the commands fired
+        if (confirmFrames > 0) {
+            drawCenteredLabel(img, confirmText, img.rows - 20, Scalar(0, 255, 0));
+            confirmFrames--;
+        }
         
         // COMMENT
         imshow("Mask (raw)", mask);
@@ -138,6 +188,15 @@ int main() {
         // press q to quit program
         if (key == 'q') break;
         if (key == 'c') calib.start();
+        
+        // temporary test keys:
+        if (key == 'p') {
+            cout << "p pressed" << endl;
+            sendMediaKey(MediaKey::PlayPause);
+        }
+            
+        if (key == 'n') sendMediaKey(MediaKey::NextTrack);
+        if (key == 'b') sendMediaKey(MediaKey::PreviousTrack);
 
     }
     return 0;
